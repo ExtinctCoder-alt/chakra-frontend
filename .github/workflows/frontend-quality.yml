@@ -52,6 +52,8 @@ jobs:
 
   e2e:
     runs-on: ubuntu-22.04
+    env:
+      PROXY: localhost:8000
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
