@@ -18,8 +18,13 @@ export default function LoginReducer (state = initState, action) {
         payload: action.payload
       }
     case CHECK_LOGIN:
+      // A failed check says nothing about the session, so keep what we knew.
+      if (action.payload.error) {
+        return { ...state, sessionError: action.payload.error.message }
+      }
       return {
         ...state,
+        sessionError: null,
         loggedIn: action.payload.log,
         user: action.payload.user
       }

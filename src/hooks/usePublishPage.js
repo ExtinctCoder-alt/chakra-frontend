@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useDispatch } from 'react-redux'
 import { publishPage } from '../../redux/actions/Edit'
 import { useToast } from './toastProvider'
+import { getErrorMessage } from '../utils/apiError'
 
 const PUBLISH_SUCCESS = 200
 const DRAFT_NOT_FOUND = 404
@@ -14,10 +15,12 @@ export const usePublishPage = pageId => {
   const showToast = status => {
     if (status === PUBLISH_SUCCESS) {
       generateToast('success', 'Published Page successfully')
-    } else if (status === DRAFT_NOT_FOUND) {
-      generateToast('warning', 'Please edit and save something to Publish the page')
     } else {
-      generateToast('error', 'Publish Page failed')
+      const message = getErrorMessage(status, {
+        [DRAFT_NOT_FOUND]: 'Please edit and save something to Publish the page',
+        default: 'Publish Page failed'
+      })
+      generateToast(status === DRAFT_NOT_FOUND ? 'warning' : 'error', message)
     }
   }
 

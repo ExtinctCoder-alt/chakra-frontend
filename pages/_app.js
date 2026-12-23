@@ -6,6 +6,7 @@ import '../styles/nprogress.css'
 import { Provider } from 'react-redux'
 import { useStore } from '../redux/store'
 import ToastProvider from '../src/hooks/toastProvider'
+import SessionGate from '../src/components/common/SessionGate'
 import CssBaseline from '@material-ui/core/CssBaseline'
 import {
   StylesProvider,
@@ -59,7 +60,9 @@ export default function MyApp(props) {
         </Head>
         <CssBaseline />
         <ToastProvider>
-          <Component {...pageProps} />
+          <SessionGate>
+            <Component {...pageProps} />
+          </SessionGate>
         </ToastProvider>
       </Provider>
     </StylesProvider>

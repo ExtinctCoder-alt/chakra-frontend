@@ -8,7 +8,7 @@ const PromiseAction = (code, state) => {
       type: PROMISE,
       payload: getUser(code, state)
     })
-    response.payload.then(data => {
+    return response.payload.then(data => {
       dispatch(LoginActionCreator(data))
     })
   }

@@ -13,3 +13,12 @@ apiClient.interceptors.request.use((config) => {
   }
   return config
 })
+
+apiClient.interceptors.response.use(undefined, error => {
+  if (!axios.isCancel(error)) {
+    // The query is left out: the login request carries a one-time code in it.
+    const url = error.config?.url?.split('?')[0]
+    console.error(`API request failed: ${error.response?.status || 'no response'} ${url}`)
+  }
+  return Promise.reject(error)
+})
