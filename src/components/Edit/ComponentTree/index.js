@@ -3,7 +3,7 @@ import { useEffect } from 'react'
 import 'react-sortable-tree/style.css'
 import { useSelector, useDispatch } from 'react-redux'
 import SortableTree from 'react-sortable-tree'
-import { Divider, Box } from '@material-ui/core'
+import { Divider, Box, IconButton } from '@material-ui/core'
 import AddSection from '../AddSection'
 import {
   setActiveComponentId,
@@ -15,6 +15,7 @@ import DeleteIcon from '../../../../public/assets/icons/delete.svg'
 import { StyledTypographyDark } from '../../../../styles/typography.module.css'
 import {
   getTitle,
+  getTitleText,
   getChildren,
   getActiveKeyword,
   blacklistChildren,
@@ -283,6 +284,7 @@ export default function ComponentTree(props) {
       return {
         ...node,
         title: getTitle(node),
+        titleText: getTitleText(node),
         children: refactorTree(getChildren(node))
       }
     })
@@ -384,26 +386,20 @@ export default function ComponentTree(props) {
             parentChildrenLength <= 1
           ) &&
           !(node.label === 'TypographyText' && parentLabel === 'Content') && (
-            <DeleteIcon
+            <IconButton
               key={node.id}
+              size='small'
+              aria-label={`Delete ${node.titleText || node.label}`}
               onClick={e => {
+                e.stopPropagation()
                 setNodeId(node.id)
                 setNodeLabel(node.label)
                 setIsDelete(true)
               }}
-            />
+            >
+              <DeleteIcon />
+            </IconButton>
           )}
-        {isDelete && nodeId && (
-          <ConfirmModal
-            show={isDelete}
-            handleClose={() => {
-              setIsDelete(false)
-            }}
-            handleSubmit={() => onDelete(nodeId)}
-            item={nodeLabel}
-            itemList={''}
-          />
-        )}
       </>
     ]
   }
@@ -438,6 +434,17 @@ export default function ComponentTree(props) {
         </div>
       </Box>
       <AddSection pageId={props.pageId} />
+      {isDelete && nodeId && (
+        <ConfirmModal
+          show={isDelete}
+          handleClose={() => {
+            setIsDelete(false)
+          }}
+          handleSubmit={() => onDelete(nodeId)}
+          item={nodeLabel}
+          itemList={''}
+        />
+      )}
     </div>
   )
 }

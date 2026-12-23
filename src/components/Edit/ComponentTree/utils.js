@@ -39,7 +39,7 @@ export const blacklistChildren = [
 ]
 export const blacklistFirstChild = ['NormalAccordion', 'Item', 'ImageAccordion']
 
-export const getTitle = props => {
+export const getTitleText = props => {
   let label = props.label
   if (props.label === 'Tab') {
     label = props.innerText
@@ -74,8 +74,12 @@ export const getTitle = props => {
   if (label.length >= 40) {
     label = `${label.slice(0,32)}...`
   }
-  return <StyledTypographyDark>{label} </StyledTypographyDark>
+  return label
 }
+
+export const getTitle = props => (
+  <StyledTypographyDark>{getTitleText(props)} </StyledTypographyDark>
+)
 
 export const getActiveKeyword = (parentNode, pageJson) => {
   const grandParentNode = getParent(parentNode.id, pageJson)

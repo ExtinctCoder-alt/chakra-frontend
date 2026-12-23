@@ -93,6 +93,29 @@
   justify-content: space-between;
 }
 
+.rowContentsActive {
+  border-left: 4px solid #1a237e;
+  padding-left: 4px;
+}
+
+.nodeButton {
+  appearance: none;
+  background: transparent;
+  border: none;
+  padding: 2px 4px;
+  margin: 0;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+
+  &:focus-visible {
+    outline: 2px solid #1a237e;
+    outline-offset: 2px;
+    border-radius: 2px;
+  }
+}
+
 .rowLabel {
   @extend %rowItem;
   flex: 0 1 auto;
@@ -146,8 +169,10 @@
     border-top-color: black;
   }
 
-  &:focus {
-    outline: none;
+  &:focus-visible {
+    outline: 2px solid #1a237e;
+    outline-offset: -3px;
+    border-radius: 2px;
 
     &::after {
       filter: drop-shadow(0 0 1px #83bef9) drop-shadow(0 0 1px #83bef9)

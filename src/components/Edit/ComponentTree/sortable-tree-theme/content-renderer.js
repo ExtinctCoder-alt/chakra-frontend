@@ -49,8 +49,13 @@ function FileThemeNodeContentRenderer(props) {
     ...otherProps
   } = props
   const nodeTitle = title || node.title
+  const nodeName = node.titleText || node.label || ''
   const nodeId = props && props.node && props.node.id
   const activeNodeId = useSelector(state => state.edit.activeComponentId)
+  const isActiveNode =
+    activeNodeId !== undefined &&
+    activeNodeId !== null &&
+    activeNodeId.toString() === String(nodeId)
   const isDraggedDescendant = draggedNode && isDescendant(draggedNode, node)
   const isLandingPadActive = !didDrop && isDragging
 
@@ -100,7 +105,7 @@ function FileThemeNodeContentRenderer(props) {
       {toggleChildrenVisibility && node.children && node.children.length > 0 && (
         <button
           type='button'
-          aria-label={node.expanded ? 'Collapse' : 'Expand'}
+          aria-label={`${node.expanded ? 'Collapse' : 'Expand'} ${nodeName}`.trim()}
           className={
             node.expanded ? styles.collapseButton : styles.expandButton
           }
@@ -146,10 +151,11 @@ function FileThemeNodeContentRenderer(props) {
               <div
                 className={
                   styles.rowContents +
-                  (!canDrag ? ` ${styles.rowContentsDragDisabled}` : '')
+                  (!canDrag ? ` ${styles.rowContentsDragDisabled}` : '') +
+                  (isActiveNode ? ` ${styles.rowContentsActive}` : '')
                 }
                 style={{
-                  background: activeNodeId === nodeId ? colors.ns4 : 'unset'
+                  background: isActiveNode ? colors.ns4 : 'unset'
                 }}
               >
                 <div>
@@ -164,15 +170,27 @@ function FileThemeNodeContentRenderer(props) {
                     ))}
                   </div>
                   <div className={styles.rowLabel}>
-                    <span className={styles.rowTitle}>
-                      {typeof nodeTitle === 'function'
-                        ? nodeTitle({
-                            node,
-                            path,
-                            treeIndex
-                          })
-                        : nodeTitle}
-                    </span>
+                    <button
+                      type='button'
+                      className={styles.nodeButton}
+                      aria-current={isActiveNode ? 'true' : undefined}
+                      onClick={e => {
+                        e.stopPropagation()
+                        if (otherProps.onClick) {
+                          otherProps.onClick(e)
+                        }
+                      }}
+                    >
+                      <span className={styles.rowTitle}>
+                        {typeof nodeTitle === 'function'
+                          ? nodeTitle({
+                              node,
+                              path,
+                              treeIndex
+                            })
+                          : nodeTitle}
+                      </span>
+                    </button>
                   </div>
                 </div>
 

@@ -63,14 +63,38 @@ test('adding a new section places it last before Footer in Body', async ({ page 
 
 test('deleting a component through the confirm dialog removes it from PUT body', async ({ page }) => {
   await expandSection(page)
-  // DeleteIcon renders an unlabelled <svg> inside the CSS-module rowContents toolbar; narrowest selector until a11y adds a button name.
-  const iframeRow = page.locator('[class*="rowContents"]', { hasText: 'Iframe' })
-  await iframeRow.locator('svg').last().click()
+  await page.getByRole('button', { name: 'Delete Iframe' }).click()
 
-  await expect(page.getByRole('heading', { name: 'Remove Iframe' }).last()).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Remove Iframe' })).toBeVisible()
   const saved = await capturePutBody(page, () =>
-    page.getByRole('button', { name: 'Remove' }).last().click()
+    page.getByRole('button', { name: 'Remove' }).click()
   )
+  const sectionChildren = saved.children[1].children[2].children
+  expect(sectionChildren.some(child => child.label === 'Iframe')).toBe(false)
+})
+
+test('Page Index tree can be selected and deleted with the keyboard', async ({ page }) => {
+  const expandButton = page.getByRole('button', { name: 'Expand Welcome (FullWidthContainer)' })
+  await expandButton.focus()
+  await page.keyboard.press('Enter')
+
+  const titleBarButton = page.getByRole('button', { name: 'Welcome (TitleBar)', exact: true })
+  await titleBarButton.focus()
+  await page.keyboard.press('Space')
+
+  await expect(titleBarButton).toHaveAttribute('aria-current', 'true')
+  await expect(page.locator('textarea[name="leftTitle"]')).toHaveValue('Welcome')
+
+  const deleteButton = page.getByRole('button', { name: 'Delete Iframe' })
+  await deleteButton.focus()
+  await page.keyboard.press('Enter')
+
+  await expect(page.getByRole('heading', { name: 'Remove Iframe' })).toBeVisible()
+  await expect(page.locator('.MuiDialog-container')).toHaveCSS('opacity', '1')
+  const removeButton = page.getByRole('button', { name: 'Remove' })
+  await removeButton.focus()
+  await expect(removeButton).toBeFocused()
+  const saved = await capturePutBody(page, () => removeButton.press('Enter'))
   const sectionChildren = saved.children[1].children[2].children
   expect(sectionChildren.some(child => child.label === 'Iframe')).toBe(false)
 })
