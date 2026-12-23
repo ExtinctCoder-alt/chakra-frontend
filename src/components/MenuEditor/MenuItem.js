@@ -1,3 +1,4 @@
+import { useEffect, useId, useRef } from 'react'
 import {
   Box,
   Checkbox,
@@ -11,6 +12,7 @@ import DeleteIcon from '../../../public/assets/icons/delete.svg'
 import EditIcon from '../../../public/assets/icons/edit.svg'
 import SaveIcon from '@material-ui/icons/Save'
 import { useStyles } from './index.module.css'
+import IconControl from '../common/IconControl'
 
 export const MenuItemDraggable = ({
   item,
@@ -21,10 +23,19 @@ export const MenuItemDraggable = ({
   handleEdit,
   handleDelete,
   editItem,
+  takeFocus,
   handleIsHidden,
   selectedNode
 }) => {
   const classes = useStyles()
+  const fieldId = useId()
+  const editing = item.title === editItem
+  const editButton = useRef(null)
+
+  // A renamed row is drawn again from scratch, which would drop the focus.
+  useEffect(() => {
+    if (takeFocus) editButton.current.focus()
+  }, [takeFocus])
 
   return (
     <Box
@@ -36,14 +47,15 @@ export const MenuItemDraggable = ({
       style={{ marginBottom: '10px' }}
     >
       <Grid item xs={5}>
-        {item.title === editItem &&
+        {editing &&
         (selectedNode.subNode !== '' && selectedNode.subNode !== undefined
           ? item.title !== selectedNode.subNode
           : item.title !== selectedNode.node) ? (
           <FormControl variant='outlined' style={{ width: '80%' }}>
             <TextField
               className={classes.editField}
-              id='outlined-basic'
+              id={`${fieldId}-title`}
+              inputProps={{ 'aria-label': 'Title' }}
               variant='outlined'
               defaultValue={item.title}
               value={editedNode.title}
@@ -57,11 +69,12 @@ export const MenuItemDraggable = ({
         )}
       </Grid>
       <Grid item xs={5}>
-        {item.title === editItem ? (
+        {editing ? (
           <FormControl variant='outlined' style={{ width: '95%' }}>
             <TextField
               className={classes.editField}
-              id='outlined-basic'
+              id={`${fieldId}-link`}
+              inputProps={{ 'aria-label': 'Link' }}
               variant='outlined'
               defaultValue={item.link}
               value={editedNode.link}
@@ -76,26 +89,25 @@ export const MenuItemDraggable = ({
       </Grid>
 
       <Grid item xs={1}>
-        {item.title === editItem ? (
-          <SaveIcon
-            style={{ cursor: 'pointer' }}
-            onClick={e => handleSave(index)}
-          />
-        ) : (
-          <EditIcon
-            style={{ cursor: 'pointer' }}
-            onClick={() => handleEdit(item.title)}
-          />
-        )}
+        {/* One button for both, so it keeps the focus when Edit becomes Save. */}
+        <IconControl
+          ref={editButton}
+          label={`${editing ? 'Save' : 'Edit'} ${item.title}`}
+          onClick={() => (editing ? handleSave(index) : handleEdit(item.title))}
+        >
+          {editing ? <SaveIcon aria-hidden /> : <EditIcon aria-hidden />}
+        </IconControl>
       </Grid>
       <Grid item xs={1}>
         {(selectedNode.subNode !== '' && selectedNode.subNode !== undefined
           ? item.title !== selectedNode.subNode
           : item.title !== selectedNode.node) && (
-          <DeleteIcon
-            style={{ cursor: 'pointer' }}
+          <IconControl
+            label={`Delete ${item.title}`}
             onClick={() => handleDelete(item.title)}
-          />
+          >
+            <DeleteIcon aria-hidden />
+          </IconControl>
         )}
         {(selectedNode.isMainTabs || item.title === selectedNode.node) && (
           <FormControlLabel

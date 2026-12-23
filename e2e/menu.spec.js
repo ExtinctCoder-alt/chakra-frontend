@@ -36,13 +36,17 @@ const countSaves = page => {
   return saves
 }
 
-const editRow = async (page, title, values) => {
-  await row(page, title).locator('svg').first().click()
-  const inputs = page.locator('.MuiOutlinedInput-input[type=text]')
-  for (const [index, value] of values.entries()) await inputs.nth(index).fill(value)
+const action = (page, name, title) => page.getByRole('button', { name: `${name} ${title}`, exact: true })
+
+const field = (page, title, name) => row(page, title).getByRole('textbox', { name })
+
+const editRow = async (page, title, [newTitle, newLink]) => {
+  await action(page, 'Edit', title).click()
+  if (newTitle !== undefined) await field(page, title, 'Title').fill(newTitle)
+  if (newLink !== undefined) await field(page, title, 'Link').fill(newLink)
 }
 
-const saveRow = (page, title) => row(page, title).locator('svg').first().click()
+const saveRow = (page, title) => action(page, 'Save', title).click()
 
 const create = async (page, title, link) => {
   const inputs = page.locator('.MuiFilledInput-input')
@@ -68,16 +72,58 @@ test('a new main tab is added without losing the others', async ({ page }) => {
 test('a main tab is deleted only after confirming', async ({ page }) => {
   const saves = countSaves(page)
   await openMainTabs(page)
-  await row(page, 'Dam Chat').locator('svg').nth(1).click()
+  await action(page, 'Delete', 'Dam Chat').click()
   await expect(page.getByRole('dialog', { name: 'Remove tab' })).toBeVisible()
   await expect(page.getByText('Its sub menu will be removed too.')).toBeVisible()
   await page.getByRole('button', { name: 'Cancel' }).click()
   await expect(page.getByRole('dialog')).toBeHidden()
   expect(saves).toHaveLength(0)
 
-  await row(page, 'Dam Chat').locator('svg').nth(1).click()
+  await action(page, 'Delete', 'Dam Chat').click()
   const menu = await savedMenu(page, () => page.getByRole('button', { name: 'Remove' }).click())
   expect(menu).toEqual([homeSaved, talks])
+})
+
+test('a main tab is renamed and deleted with the keyboard alone', async ({ page }) => {
+  await openMainTabs(page)
+  await action(page, 'Edit', 'Dam Chat').focus()
+  await page.keyboard.press('Enter')
+  await expect(action(page, 'Save', 'Dam Chat')).toBeFocused()
+
+  // Back to the two fields, which come before the button.
+  await page.keyboard.press('Shift+Tab')
+  await expect(field(page, 'Dam Chat', 'Link')).toBeFocused()
+  await page.keyboard.press('Shift+Tab')
+  await expect(field(page, 'Dam Chat', 'Title')).toBeFocused()
+  await page.keyboard.press('ControlOrMeta+a')
+  await page.keyboard.type('Tools')
+  await page.keyboard.press('Tab')
+  await page.keyboard.press('Tab')
+  await expect(action(page, 'Save', 'Dam Chat')).toBeFocused()
+  const renamed = await savedMenu(page, () => page.keyboard.press('Enter'))
+  expect(renamed).toEqual([homeSaved, { Tools: damChat['Dam Chat'] }, talks])
+  await expect(page.getByText('Menu updated')).toBeHidden({ timeout: 10000 })
+
+  // The row was drawn again under its new name, and its button has the focus.
+  await expect(action(page, 'Edit', 'Tools')).toBeFocused()
+  await page.keyboard.press('Tab')
+  await expect(action(page, 'Delete', 'Tools')).toBeFocused()
+  await page.keyboard.press('Enter')
+  await expect(page.getByRole('dialog', { name: 'Remove tab' })).toBeVisible()
+  await page.getByRole('button', { name: 'Remove' }).focus()
+  const menu = await savedMenu(page, () => page.keyboard.press('Enter'))
+  expect(menu).toEqual([homeSaved, talks])
+})
+
+test('the fields of a row being edited have their own ids and names', async ({ page }) => {
+  await openMainTabs(page)
+  await action(page, 'Edit', 'Dam Chat').click()
+  const title = field(page, 'Dam Chat', 'Title')
+  const link = field(page, 'Dam Chat', 'Link')
+  await expect(title).toHaveValue('Dam Chat')
+  await expect(link).toHaveValue('#')
+  expect(await title.getAttribute('id')).not.toBe(await link.getAttribute('id'))
+  await expect(page.locator('#outlined-basic')).toHaveCount(0)
 })
 
 test('main tabs are reordered, including the first one', async ({ page }) => {

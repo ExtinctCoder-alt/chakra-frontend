@@ -49,6 +49,8 @@ export default function MenuEditor () {
   const [menuItems, setMenuItems] = useState([])
 
   const [editItem, setEditItem] = useState()
+  // The row that was just saved under a new name, which takes the focus back.
+  const [renamedTo, setRenamedTo] = useState()
   const [tabToDelete, setTabToDelete] = useState()
   const [editedNode, setEditedNode] = useState({
     title: '',
@@ -140,6 +142,7 @@ export default function MenuEditor () {
       i === index ? { ...item, title, link: editedNode.link } : item
     )
     setEditItem()
+    setRenamedTo(title === menuItems[index].title ? undefined : title)
     setMenuItems(updatedMenuItems)
     handleUpdate(updatedMenuItems)
   }
@@ -426,6 +429,7 @@ export default function MenuEditor () {
                             handleDelete={handleDelete}
                             handleIsHidden={handleIsHidden}
                             editItem={editItem}
+                            takeFocus={item.title === renamedTo}
                             selectedNode={selectedNode}
                           />
                         </div>
